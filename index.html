@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tour de Victoria Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#142433;
+    --paper:#F5F7F6;
+    --card:#FFFFFF;
+    --teal:#1F6F6B;
+    --teal-dim:#DCEBE9;
+    --yellow:#E8B93F;
+    --slate:#5C6B73;
+    --flag:#D9583B;
+    --border:#DFE5E4;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(20,36,51,0.06), 0 4px 16px rgba(20,36,51,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:76px;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Barlow Condensed','Inter',sans-serif;
+    font-weight:700;
+    letter-spacing:0.01em;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* Header */
+  header.app-header{
+    background:var(--ink);
+    color:#fff;
+    padding:18px 20px 22px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    box-shadow:var(--shadow);
+  }
+  .header-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .header-title{
+    font-size:15px;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    color:var(--yellow);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    margin-bottom:2px;
+  }
+  .header-race{
+    font-size:26px;
+    line-height:1.05;
+  }
+  .countdown-badge{
+    background:rgba(232,185,63,0.14);
+    border:1px solid rgba(232,185,63,0.4);
+    border-radius:12px;
+    padding:8px 12px;
+    text-align:center;
+    min-width:74px;
+    flex-shrink:0;
+  }
+  .countdown-badge .num{
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:26px;
+    font-weight:700;
+    color:var(--yellow);
+    line-height:1;
+  }
+  .countdown-badge .label{
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:#cdd6d4;
+    margin-top:2px;
+  }
+
+  main{
+    max-width:640px;
+    margin:0 auto;
+    padding:18px 16px 24px;
+  }
+
+  /* Tabs (desktop) */
+  nav.tab-nav-desktop{
+    display:none;
+  }
+
+  /* Bottom nav (mobile-first, also used on desktop for consistency) */
+  nav.tab-nav{
+    position:fixed;
+    bottom:0; left:0; right:0;
+    background:#fff;
+    border-top:1px solid var(--border);
+    display:flex;
+    z-index:30;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav.tab-nav button{
+    flex:1;
+    border:none;
+    background:none;
+    padding:10px 4px 8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    color:var(--slate);
+    font-family:'Inter',sans-serif;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  nav.tab-nav button svg{width:22px;height:22px;stroke:var(--slate);fill:none;stroke-width:1.8;}
+  nav.tab-nav button.active{color:var(--teal);}
+  nav.tab-nav button.active svg{stroke:var(--teal);}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+  }
+  .card h2{font-size:20px;margin-bottom:2px;}
+  .card .sub{color:var(--slate);font-size:13px;margin-bottom:14px;}
+
+  .notice{
+    background:var(--teal-dim);
+    border:1px solid rgba(31,111,107,0.25);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    font-size:13.5px;
+    line-height:1.5;
+    color:#134744;
+    margin-bottom:14px;
+  }
+  .notice b{color:var(--ink);}
+
+  /* stat row */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .stat{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 10px;
+    text-align:center;
+  }
+  .stat .val{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:var(--teal);}
+  .stat .lbl{font-size:10.5px;color:var(--slate);text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;}
+
+  /* legend */
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--slate);margin-bottom:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:11px;height:11px;border-radius:3px;display:inline-block;}
+  .swatch.actual{background:var(--teal);}
+  .swatch.target{background:none;border-top:2px dashed var(--yellow);width:14px;height:0;margin-top:5px;}
+
+  svg.chart{width:100%;height:auto;display:block;overflow:visible;}
+  .bar-label{font-size:9px;fill:var(--slate);font-family:'IBM Plex Mono',monospace;}
+  .bar-val{font-size:10px;fill:var(--ink);font-family:'IBM Plex Mono',monospace;font-weight:600;}
+
+  /* plan list */
+  .week-item{
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:13px 14px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .week-item.current{border-color:var(--teal); background:var(--teal-dim);}
+  .week-item.race{border-color:var(--yellow); background:#FEF8EA;}
+  .week-phase{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-weight:700;
+    color:var(--teal);
+  }
+  .week-item.race .week-phase{color:#9c6f0e;}
+  .week-dates{font-size:12.5px;color:var(--slate);margin-top:2px;}
+  .week-note{font-size:12.5px;color:var(--ink);margin-top:6px;line-height:1.4;}
+  .week-targets{text-align:right;flex-shrink:0;}
+  .week-targets .t{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;line-height:1;}
+  .week-targets .l{font-size:10px;color:var(--slate);text-transform:uppercase;letter-spacing:0.04em;}
+  .week-targets .long{font-size:11px;color:var(--slate);margin-top:4px;}
+
+  /* forms */
+  label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--slate);
+    margin-bottom:6px;
+    margin-top:14px;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+  }
+  label:first-of-type{margin-top:0;}
+  input[type=date], input[type=number], input[type=text], textarea, select{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    font-size:15px;
+    font-family:'Inter',sans-serif;
+    background:#fcfdfd;
+    color:var(--ink);
+  }
+  input:focus, textarea:focus, select:focus, button:focus-visible{
+    outline:2px solid var(--teal);
+    outline-offset:1px;
+  }
+  textarea{resize:vertical;min-height:70px;}
+
+  .effort-row{display:flex;gap:8px;}
+  .effort-btn{
+    flex:1;
+    padding:12px 0;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:#fcfdfd;
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:20px;
+    font-weight:700;
+    color:var(--slate);
+    cursor:pointer;
+  }
+  .effort-btn.selected{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .effort-caption{font-size:10.5px;color:var(--slate);text-align:center;margin-top:4px;}
+
+  .btn{
+    display:inline-block;
+    width:100%;
+    padding:13px;
+    border-radius:10px;
+    border:none;
+    background:var(--teal);
+    color:#fff;
+    font-size:15px;
+    font-weight:600;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+    margin-top:18px;
+  }
+  .btn.secondary{background:none;border:1px solid var(--border);color:var(--ink);}
+  .btn.danger{background:var(--flag);}
+  .btn-row{display:flex;gap:10px;}
+  .btn-row .btn{margin-top:0;}
+
+  /* ride list */
+  .ride-card{
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:10px;
+  }
+  .ride-top{display:flex;justify-content:space-between;align-items:baseline;}
+  .ride-date{font-weight:700;font-size:14.5px;}
+  .ride-dist{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--teal);}
+  .ride-meta{font-size:12px;color:var(--slate);margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;}
+  .ride-notes{font-size:13px;color:var(--ink);margin-top:8px;line-height:1.4;}
+  .ride-actions{display:flex;gap:8px;margin-top:10px;}
+  .ride-actions button{
+    flex:1;
+    padding:8px;
+    font-size:12.5px;
+    font-weight:600;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#fcfdfd;
+    cursor:pointer;
+  }
+  .ride-actions button.edit{color:var(--teal);border-color:var(--teal);}
+  .ride-actions button.delete{color:var(--flag);border-color:var(--flag);}
+
+  .empty-state{
+    text-align:center;
+    padding:40px 20px;
+    color:var(--slate);
+  }
+  .empty-state svg{width:44px;height:44px;stroke:var(--slate);fill:none;stroke-width:1.5;margin-bottom:10px;}
+  .empty-state p{font-size:14px;margin:0;}
+
+  .effort-pill{
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:20px;
+    background:var(--teal-dim);
+    color:var(--teal);
+    font-weight:600;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:88px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:#fff;
+    padding:11px 18px;
+    border-radius:30px;
+    font-size:13.5px;
+    box-shadow:var(--shadow);
+    z-index:50;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.25s ease, transform 0.25s ease;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+
+  .settings-toggle{
+    font-size:12.5px;
+    color:var(--teal);
+    font-weight:600;
+    cursor:pointer;
+    display:inline-block;
+    margin-top:2px;
+  }
+  .settings-box{
+    margin-top:12px;
+    padding-top:14px;
+    border-top:1px solid var(--border);
+    display:none;
+  }
+  .settings-box.open{display:block;}
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  @media (min-width:720px){
+    body{padding-bottom:24px;}
+    nav.tab-nav{display:none;}
+    nav.tab-nav-desktop{
+      display:flex;
+      max-width:640px;
+      margin:0 auto;
+      gap:6px;
+      padding:14px 16px 0;
+    }
+    nav.tab-nav-desktop button{
+      flex:1;
+      padding:10px;
+      border-radius:10px 10px 0 0;
+      border:none;
+      background:#eef1f1;
+      color:var(--slate);
+      font-weight:600;
+      font-size:13.5px;
+      cursor:pointer;
+    }
+    nav.tab-nav-desktop button.active{background:var(--card);color:var(--teal);}
+  }
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <div>
+      <div class="header-title">Race day countdown</div>
+      <h1 class="header-race">Tour de Victoria</h1>
+    </div>
+    <div class="countdown-badge">
+      <div class="num" id="countdownNum">–</div>
+      <div class="label">days</div>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-nav-desktop">
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="plan">Training Plan</button>
+  <button data-tab="log">Log a Ride</button>
+  <button data-tab="rides">My Rides</button>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <section class="tab-panel active" id="tab-dashboard">
+    <div class="notice">
+      <b>Heads up:</b> race day is close — this plan focuses on finishing strong and safely, not maximum fitness gains. Ride your own pace on race day, use the aid stations, and don't chase strangers up the hills.
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="val mono" id="statTotalKm">0</div><div class="lbl">Total km logged</div></div>
+      <div class="stat"><div class="val mono" id="statRideCount">0</div><div class="lbl">Rides logged</div></div>
+      <div class="stat"><div class="val mono" id="statWeekPct">0%</div><div class="lbl">This week's target</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Weekly kilometres</h2>
+      <div class="sub">Actual distance ridden vs. your suggested plan, week by week</div>
+      <div class="legend">
+        <span><span class="swatch actual"></span>Actual</span>
+        <span><span class="swatch target"></span>Plan target</span>
+      </div>
+      <div id="chartWrap"></div>
+    </div>
+
+    <div class="card" id="thisWeekCard">
+      <h2>This week</h2>
+      <div class="sub" id="thisWeekSub">–</div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="tab-panel" id="tab-plan">
+    <div class="card">
+      <h2>Your training plan</h2>
+      <div class="sub">Built from today's date through race day, August 10, 2026</div>
+      <span class="settings-toggle" id="settingsToggle">Adjust starting fitness ▾</span>
+      <div class="settings-box" id="settingsBox">
+        <div class="settings-grid">
+          <div>
+            <label for="baselineInput">Current weekly km</label>
+            <input type="number" id="baselineInput" min="0" step="1">
+          </div>
+          <div>
+            <label for="longestInput">Longest recent ride (km)</label>
+            <input type="number" id="longestInput" min="0" step="1">
+          </div>
+        </div>
+        <button class="btn" id="saveSettingsBtn" style="margin-top:14px;">Save & rebuild plan</button>
+      </div>
+    </div>
+
+    <div id="planList"></div>
+  </section>
+
+  <!-- LOG RIDE -->
+  <section class="tab-panel" id="tab-log">
+    <div class="card">
+      <h2 id="logFormTitle">Log a ride</h2>
+      <div class="sub">Add a ride to your training log</div>
+
+      <input type="hidden" id="rideId">
+
+      <label for="rideDate">Date</label>
+      <input type="date" id="rideDate">
+
+      <label for="rideDistance">Distance (km)</label>
+      <input type="number" id="rideDistance" min="0" step="0.1" placeholder="e.g. 42.5">
+
+      <label for="rideElevation">Elevation gain (m)</label>
+      <input type="number" id="rideElevation" min="0" step="1" placeholder="e.g. 380">
+
+      <label>Perceived effort</label>
+      <div class="effort-row" id="effortRow">
+        <button type="button" class="effort-btn" data-val="1">1</button>
+        <button type="button" class="effort-btn" data-val="2">2</button>
+        <button type="button" class="effort-btn" data-val="3">3</button>
+        <button type="button" class="effort-btn" data-val="4">4</button>
+        <button type="button" class="effort-btn" data-val="5">5</button>
+      </div>
+      <div class="effort-caption">1 = easy spin · 5 = all-out effort</div>
+
+      <label for="rideNotes">Route / notes</label>
+      <textarea id="rideNotes" placeholder="e.g. Galloping Goose out-and-back, felt strong on the climbs"></textarea>
+
+      <div class="btn-row" style="margin-top:18px;">
+        <button class="btn secondary" id="cancelEditBtn" style="display:none;">Cancel</button>
+        <button class="btn" id="saveRideBtn">Save ride</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MY RIDES -->
+  <section class="tab-panel" id="tab-rides">
+    <div class="card" style="margin-bottom:14px;">
+      <h2>My rides</h2>
+      <div class="sub" id="ridesSummary">–</div>
+    </div>
+    <div id="ridesList"></div>
+  </section>
+
+</main>
+
+<nav class="tab-nav">
+  <button data-tab="dashboard" class="active">
+    <svg viewBox="0 0 24 24"><path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z"/></svg>
+    Dashboard
+  </button>
+  <button data-tab="plan">
+    <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+    Plan
+  </button>
+  <button data-tab="log">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    Log Ride
+  </button>
+  <button data-tab="rides">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    My Rides
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var RACE_DATE = new Date('2026-08-10T00:00:00');
+  var STORAGE_RIDES = 'tdv_rides_v1';
+  var STORAGE_SETTINGS = 'tdv_settings_v1';
+
+  // ---------- storage helpers ----------
+  function loadRides(){
+    try{
+      var raw = localStorage.getItem(STORAGE_RIDES);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+  function saveRides(rides){
+    localStorage.setItem(STORAGE_RIDES, JSON.stringify(rides));
+  }
+  function loadSettings(){
+    try{
+      var raw = localStorage.getItem(STORAGE_SETTINGS);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return { baseline: 40, longest: 40 };
+  }
+  function saveSettings(s){
+    localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(s));
+  }
+
+  var rides = loadRides();
+  var settings = loadSettings();
+
+  // ---------- date helpers ----------
+  function stripTime(d){ var n = new Date(d); n.setHours(0,0,0,0); return n; }
+  function startOfWeek(d){
+    var n = stripTime(d);
+    var day = n.getDay(); // 0 sun .. 6 sat
+    var diff = (day === 0 ? -6 : 1 - day);
+    n.setDate(n.getDate() + diff);
+    return n;
+  }
+  function addDays(d, n){ var r = new Date(d); r.setDate(r.getDate()+n); return r; }
+  function fmtShort(d){
+    return d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+  }
+  function fmtISO(d){
+    var n = stripTime(d);
+    return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0');
+  }
+  function daysBetween(a,b){
+    return Math.round((stripTime(b) - stripTime(a)) / 86400000);
+  }
+
+  // ---------- plan generation ----------
+  function buildPlan(){
+    var today = stripTime(new Date());
+    var raceWeekStart = startOfWeek(RACE_DATE);
+    var nextMonday = addDays(startOfWeek(today), 7); // plan always starts on the upcoming Monday
+    var cursor = nextMonday <= raceWeekStart ? nextMonday : raceWeekStart;
+    var weekStarts = [];
+    // guard: if race already passed relative to "today", still show something sensible
+    var safety = 0;
+    while(cursor <= raceWeekStart && safety < 60){
+      weekStarts.push(new Date(cursor));
+      cursor = addDays(cursor, 7);
+      safety++;
+    }
+    if(weekStarts.length === 0){
+      weekStarts.push(raceWeekStart);
+    }
+    var n = weekStarts.length;
+    var trainingWeeks = n - 1; // weeks before race week
+    var baseline = Math.max(5, Number(settings.baseline) || 35);
+    var longest = Math.max(5, Number(settings.longest) || 35);
+
+    var peakTarget = Math.round(Math.min(baseline * 1.7, 90));
+    var peakLong = Math.round(Math.min(longest * 1.4, 70));
+    var taperTarget = Math.round(baseline * 0.6);
+    var taperLong = Math.round(Math.min(longest, 25));
+
+    var plan = [];
+    for(var i=0;i<n;i++){
+      var wkStart = weekStarts[i];
+      var wkEnd = addDays(wkStart, 6);
+      var entry = { start: wkStart, end: wkEnd, index: i };
+
+      if(i === n-1){
+        entry.phase = 'Race week';
+        entry.target = 140;
+        entry.longRide = 140;
+        entry.note = 'Race day is ' + fmtShort(RACE_DATE) + '. Keep the days before it short and easy — this is about arriving fresh, not fit. Fuel early and often, and pace the first half conservatively.';
+      } else {
+        var distFromRace = trainingWeeks - 1 - i; // 0 = last training week (closest to race)
+        if(distFromRace === 0){
+          entry.phase = 'Taper';
+          entry.target = taperTarget;
+          entry.longRide = taperLong;
+          entry.note = 'Cut your volume back and keep everything easy. The work is done — this week is about arriving rested.';
+        } else if(distFromRace === 1){
+          entry.phase = 'Peak week';
+          entry.target = peakTarget;
+          entry.longRide = peakLong;
+          entry.note = 'Your biggest training week. Fit in one longer ride to build confidence, then prioritise recovery (sleep, food, easy spins).';
+        } else {
+          var stepsFromPeak = distFromRace - 1;
+          var t = Math.round(peakTarget - stepsFromPeak * 8);
+          t = Math.max(baseline, t);
+          var l = Math.round(Math.min(longest + (trainingWeeks - 2 - stepsFromPeak) * 6, peakLong));
+          l = Math.max(Math.min(longest, l), 15);
+          entry.phase = 'Build';
+          entry.target = t;
+          entry.longRide = Math.max(15, l);
+          entry.note = 'Steady build week. Mix easy rides with one moderately longer ride, and take rest days seriously.';
+        }
+      }
+      plan.push(entry);
+    }
+    return plan;
+  }
+
+  // ---------- aggregation ----------
+  function kmInWeek(weekStart, weekEnd){
+    var sum = 0;
+    rides.forEach(function(r){
+      var d = stripTime(new Date(r.date + 'T00:00:00'));
+      if(d >= weekStart && d <= weekEnd){ sum += Number(r.distance) || 0; }
+    });
+    return sum;
+  }
+
+  // ---------- rendering: header countdown ----------
+  function renderCountdown(){
+    var today = stripTime(new Date());
+    var d = daysBetween(today, RACE_DATE);
+    var el = document.getElementById('countdownNum');
+    el.textContent = d >= 0 ? d : 0;
+  }
+
+  // ---------- rendering: dashboard stats ----------
+  function renderStats(plan){
+    var totalKm = rides.reduce(function(s,r){ return s + (Number(r.distance)||0); }, 0);
+    document.getElementById('statTotalKm').textContent = Math.round(totalKm);
+    document.getElementById('statRideCount').textContent = rides.length;
+
+    var today = stripTime(new Date());
+    var curWeek = plan.find(function(w){ return today >= w.start && today <= w.end; });
+    var pctEl = document.getElementById('statWeekPct');
+    if(curWeek && curWeek.target > 0){
+      var pct = Math.round((kmInWeek(curWeek.start, curWeek.end) / curWeek.target) * 100);
+      pctEl.textContent = pct + '%';
+    } else if(plan.length && today < plan[0].start){
+      pctEl.textContent = '–';
+    } else {
+      pctEl.textContent = '0%';
+    }
+
+    var thisWeekSub = document.getElementById('thisWeekSub');
+    if(curWeek){
+      var actual = kmInWeek(curWeek.start, curWeek.end);
+      thisWeekSub.innerHTML = '<b>' + curWeek.phase + '</b> · ' + fmtShort(curWeek.start) + '–' + fmtShort(curWeek.end) +
+        '<br>You\'ve ridden <span class="mono">' + actual.toFixed(1) + ' km</span> of a ' +
+        '<span class="mono">' + curWeek.target + ' km</span> target' +
+        (curWeek.longRide ? ' (suggested long ride: <span class="mono">' + curWeek.longRide + ' km</span>).' : '.');
+    } else if(plan.length && today < plan[0].start){
+      thisWeekSub.innerHTML = 'Your plan kicks off <b>' + fmtShort(plan[0].start) + '</b> (' + plan[0].phase + ', ' + plan[0].target + ' km target). Feel free to ride and log now — it\'ll still count toward your history.';
+    } else {
+      thisWeekSub.textContent = 'No active plan week found.';
+    }
+  }
+
+  // ---------- rendering: chart ----------
+  function renderChart(plan){
+    var wrap = document.getElementById('chartWrap');
+    var w = 600, h = 220, padL = 34, padR = 10, padT = 10, padB = 28;
+    var n = plan.length;
+    var maxVal = 0;
+    var actuals = plan.map(function(wk){
+      var a = kmInWeek(wk.start, wk.end);
+      maxVal = Math.max(maxVal, a, wk.target);
+      return a;
+    });
+    maxVal = Math.max(maxVal * 1.15, 20);
+
+    var innerW = w - padL - padR;
+    var innerH = h - padT - padB;
+    var slot = innerW / n;
+    var barW = Math.min(38, slot * 0.5);
+
+    function yFor(v){ return padT + innerH - (v / maxVal) * innerH; }
+
+    var bars = '';
+    var targetPoints = [];
+    plan.forEach(function(wk, i){
+      var cx = padL + slot * i + slot/2;
+      var actualVal = actuals[i];
+      var barH = (actualVal / maxVal) * innerH;
+      var barY = padT + innerH - barH;
+      var isCurrent = wk.index !== undefined && (function(){
+        var today = stripTime(new Date());
+        return today >= wk.start && today <= wk.end;
+      })();
+      var fill = wk.phase === 'Race week' ? '#E8B93F' : (isCurrent ? '#1F6F6B' : '#3F8F8B');
+      bars += '<rect x="'+ (cx - barW/2) +'" y="'+ barY +'" width="'+ barW +'" height="'+ Math.max(barH,1) +'" rx="4" fill="'+ fill +'" opacity="'+ (isCurrent ? '1' : '0.85') +'"></rect>';
+      bars += '<text class="bar-val" x="'+ cx +'" y="'+ (barY - 6) +'" text-anchor="middle">'+ Math.round(actualVal) +'</text>';
+      bars += '<text class="bar-label" x="'+ cx +'" y="'+ (h - padB + 14) +'" text-anchor="middle">'+ fmtShort(wk.start) +'</text>';
+      targetPoints.push([cx, yFor(wk.target)]);
+    });
+
+    var targetLine = 'M ' + targetPoints.map(function(p){ return p[0]+','+p[1]; }).join(' L ');
+
+    var svg = '<svg class="chart" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet">' +
+      '<line x1="'+padL+'" y1="'+(padT+innerH)+'" x2="'+(w-padR)+'" y2="'+(padT+innerH)+'" stroke="#DFE5E4" stroke-width="1"></line>' +
+      bars +
+      '<path d="'+ targetLine +'" fill="none" stroke="#E8B93F" stroke-width="2" stroke-dasharray="5 4"></path>' +
+      '</svg>';
+    wrap.innerHTML = svg;
+  }
+
+  // ---------- rendering: plan list ----------
+  function renderPlan(plan){
+    var list = document.getElementById('planList');
+    var today = stripTime(new Date());
+    var html = '';
+    plan.forEach(function(wk){
+      var isCurrent = today >= wk.start && today <= wk.end;
+      var cls = 'week-item' + (wk.phase === 'Race week' ? ' race' : (isCurrent ? ' current' : ''));
+      html += '<div class="'+cls+'">' +
+        '<div>' +
+          '<div class="week-phase">'+ wk.phase + (isCurrent ? ' · This week' : '') +'</div>' +
+          '<div class="week-dates">'+ fmtShort(wk.start) +' – '+ fmtShort(wk.end) +'</div>' +
+          '<div class="week-note">'+ wk.note +'</div>' +
+        '</div>' +
+        '<div class="week-targets">' +
+          '<div class="t mono">'+ wk.target +'</div>' +
+          '<div class="l">km target</div>' +
+          (wk.longRide ? '<div class="long mono">long ride ~'+ wk.longRide +' km</div>' : '') +
+        '</div>' +
+      '</div>';
+    });
+    list.innerHTML = html;
+  }
+
+  // ---------- rendering: rides list ----------
+  function effortLabel(v){
+    return ['','Easy','Moderate','Steady','Hard','Max effort'][v] || '';
+  }
+
+  function renderRides(){
+    var container = document.getElementById('ridesList');
+    var summary = document.getElementById('ridesSummary');
+    var sorted = rides.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+
+    if(sorted.length === 0){
+      summary.textContent = 'No rides logged yet.';
+      container.innerHTML = '<div class="empty-state">' +
+        '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5 9 8h5l4.5 9.5M9 8l3 4"/></svg>' +
+        '<p>No rides yet — log your first ride to start tracking progress.</p>' +
+        '</div>';
+      return;
+    }
+
+    var totalKm = rides.reduce(function(s,r){ return s + (Number(r.distance)||0); }, 0);
+    summary.textContent = sorted.length + ' ride' + (sorted.length===1?'':'s') + ' logged · ' + totalKm.toFixed(1) + ' km total';
+
+    var html = '';
+    sorted.forEach(function(r){
+      var d = new Date(r.date + 'T00:00:00');
+      html += '<div class="ride-card">' +
+        '<div class="ride-top">' +
+          '<div class="ride-date">'+ d.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'}) +'</div>' +
+          '<div class="ride-dist mono">'+ Number(r.distance).toFixed(1) +' km</div>' +
+        '</div>' +
+        '<div class="ride-meta">' +
+          '<span>'+ (Number(r.elevation)||0) +' m elev.</span>' +
+          '<span class="effort-pill">'+ effortLabel(r.effort) +' ('+ r.effort +'/5)</span>' +
+        '</div>' +
+        (r.notes ? '<div class="ride-notes">'+ escapeHtml(r.notes) +'</div>' : '') +
+        '<div class="ride-actions">' +
+          '<button class="edit" data-id="'+ r.id +'">Edit</button>' +
+          '<button class="delete" data-id="'+ r.id +'">Delete</button>' +
+        '</div>' +
+      '</div>';
+    });
+    container.innerHTML = html;
+
+    container.querySelectorAll('button.edit').forEach(function(btn){
+      btn.addEventListener('click', function(){ startEdit(btn.getAttribute('data-id')); });
+    });
+    container.querySelectorAll('button.delete').forEach(function(btn){
+      btn.addEventListener('click', function(){ deleteRide(btn.getAttribute('data-id')); });
+    });
+  }
+
+  function escapeHtml(s){
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  // ---------- render all ----------
+  function renderAll(){
+    var plan = buildPlan();
+    renderCountdown();
+    renderStats(plan);
+    renderChart(plan);
+    renderPlan(plan);
+    renderRides();
+  }
+
+  // ---------- tabs ----------
+  function setActiveTab(name){
+    document.querySelectorAll('.tab-panel').forEach(function(p){
+      p.classList.toggle('active', p.id === 'tab-' + name);
+    });
+    document.querySelectorAll('nav.tab-nav button, nav.tab-nav-desktop button').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-tab') === name);
+    });
+    if(name === 'log'){
+      // ensure default date set when opening log tab fresh (not mid-edit)
+    }
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('nav.tab-nav button, nav.tab-nav-desktop button').forEach(function(btn){
+    btn.addEventListener('click', function(){ setActiveTab(btn.getAttribute('data-tab')); });
+  });
+
+  // ---------- toast ----------
+  var toastTimer = null;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+
+  // ---------- log ride form ----------
+  var selectedEffort = null;
+  var editingId = null;
+
+  document.querySelectorAll('.effort-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      selectedEffort = btn.getAttribute('data-val');
+      document.querySelectorAll('.effort-btn').forEach(function(b){ b.classList.remove('selected'); });
+      btn.classList.add('selected');
+    });
+  });
+
+  function resetForm(){
+    editingId = null;
+    document.getElementById('rideId').value = '';
+    document.getElementById('rideDate').value = fmtISO(new Date());
+    document.getElementById('rideDistance').value = '';
+    document.getElementById('rideElevation').value = '';
+    document.getElementById('rideNotes').value = '';
+    selectedEffort = null;
+    document.querySelectorAll('.effort-btn').forEach(function(b){ b.classList.remove('selected'); });
+    document.getElementById('logFormTitle').textContent = 'Log a ride';
+    document.getElementById('saveRideBtn').textContent = 'Save ride';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+  }
+
+  function startEdit(id){
+    var r = rides.find(function(x){ return x.id === id; });
+    if(!r) return;
+    editingId = id;
+    document.getElementById('rideId').value = id;
+    document.getElementById('rideDate').value = r.date;
+    document.getElementById('rideDistance').value = r.distance;
+    document.getElementById('rideElevation').value = r.elevation;
+    document.getElementById('rideNotes').value = r.notes || '';
+    selectedEffort = String(r.effort);
+    document.querySelectorAll('.effort-btn').forEach(function(b){
+      b.classList.toggle('selected', b.getAttribute('data-val') === selectedEffort);
+    });
+    document.getElementById('logFormTitle').textContent = 'Edit ride';
+    document.getElementById('saveRideBtn').textContent = 'Save changes';
+    document.getElementById('cancelEditBtn').style.display = 'block';
+    setActiveTab('log');
+  }
+
+  function deleteRide(id){
+    if(!confirm('Delete this ride? This can\'t be undone.')) return;
+    rides = rides.filter(function(x){ return x.id !== id; });
+    saveRides(rides);
+    renderAll();
+    showToast('Ride deleted');
+  }
+
+  document.getElementById('saveRideBtn').addEventListener('click', function(){
+    var date = document.getElementById('rideDate').value;
+    var distance = document.getElementById('rideDistance').value;
+    var elevation = document.getElementById('rideElevation').value;
+    var notes = document.getElementById('rideNotes').value;
+
+    if(!date){ showToast('Please pick a date'); return; }
+    if(!distance || Number(distance) <= 0){ showToast('Please enter a distance'); return; }
+    if(!selectedEffort){ showToast('Please select a perceived effort'); return; }
+
+    if(editingId){
+      var idx = rides.findIndex(function(x){ return x.id === editingId; });
+      if(idx > -1){
+        rides[idx] = {
+          id: editingId,
+          date: date,
+          distance: Number(distance),
+          elevation: Number(elevation) || 0,
+          effort: Number(selectedEffort),
+          notes: notes
+        };
+      }
+      showToast('Ride updated');
+    } else {
+      rides.push({
+        id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+        date: date,
+        distance: Number(distance),
+        elevation: Number(elevation) || 0,
+        effort: Number(selectedEffort),
+        notes: notes
+      });
+      showToast('Ride saved');
+    }
+    saveRides(rides);
+    resetForm();
+    renderAll();
+    setActiveTab('rides');
+  });
+
+  document.getElementById('cancelEditBtn').addEventListener('click', function(){
+    resetForm();
+  });
+
+  // ---------- settings ----------
+  document.getElementById('settingsToggle').addEventListener('click', function(){
+    var box = document.getElementById('settingsBox');
+    box.classList.toggle('open');
+  });
+  document.getElementById('baselineInput').value = settings.baseline;
+  document.getElementById('longestInput').value = settings.longest;
+  document.getElementById('saveSettingsBtn').addEventListener('click', function(){
+    var b = Number(document.getElementById('baselineInput').value) || settings.baseline;
+    var l = Number(document.getElementById('longestInput').value) || settings.longest;
+    settings = { baseline: b, longest: l };
+    saveSettings(settings);
+    renderAll();
+    showToast('Plan updated');
+  });
+
+  // ---------- init ----------
+  resetForm();
+  renderAll();
+
+})();
+</script>
+</body>
+</html>
